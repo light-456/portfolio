@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="light-456의 포트폴리오 - HTML, CSS, JavaScript로 만든 반응형 웹사이트" />
+  <title>light-456 | Portfolio</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- 첫 페인트 전에 테마를 적용해 깜빡임(FOUC)을 막는다 -->
+  <script src="js/theme-init.js"></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- ===== Header / Navigation ===== -->
+  <header class="header" id="header">
+    <nav class="nav container" aria-label="주요 메뉴">
+      <a href="#hero" class="nav__logo">&lt;light-456 /&gt;</a>
+
+      <ul class="nav__menu" id="nav-menu">
+        <li><a href="#about" class="nav__link">About</a></li>
+        <li><a href="#skills" class="nav__link">Skills</a></li>
+        <li><a href="#projects" class="nav__link">Projects</a></li>
+        <li><a href="#contact" class="nav__link">Contact</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="다크 모드로 전환">
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn nav__hamburger" id="hamburger"
+                aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="hero">
+      <div class="container hero__inner">
+        <p class="hero__greeting">Hello! 👋</p>
+        <h1 class="hero__title">
+          I am <span class="hero__name">light-456</span>.
+        </h1>
+        <p class="hero__typing" aria-live="polite">
+          <span id="typing-text"></span><span class="hero__cursor" aria-hidden="true">|</span>
+        </p>
+        <div class="hero__cta">
+          <a href="#projects" class="btn btn--primary">View Projects</a>
+          <a href="#contact" class="btn btn--outline">Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== About ===== -->
+    <section class="section" id="about">
+      <div class="container">
+        <h2 class="section__title reveal">About Me</h2>
+        <div class="about reveal">
+          <img src="images/profile.svg" class="about__img" width="220" height="220"
+               alt="light-456의 프로필 일러스트: 노트북 앞에서 웃고 있는 개발자 아바타" />
+          <div class="about__text">
+            <p>
+              안녕하세요! 웹의 기본기부터 탄탄하게 다지고 있는 프론트엔드 개발자 지망생입니다.
+              프레임워크 이전에 브라우저가 실제로 이해하는 <strong>HTML, CSS, JavaScript</strong>로
+              "이벤트 → 상태 → 렌더링" 흐름을 직접 구현하며 배우고 있습니다.
+            </p>
+            <ul class="about__facts">
+              <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Seoul, Korea</li>
+              <li><i class="fa-solid fa-heart" aria-hidden="true"></i> 접근성 있는 UI, 깔끔한 코드</li>
+              <li><i class="fa-solid fa-book-open" aria-hidden="true"></i> 다음 목표: React</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Skills ===== -->
+    <section class="section section--alt" id="skills">
+      <div class="container">
+        <h2 class="section__title reveal">Skills</h2>
+        <ul class="skills">
+          <li class="skill reveal"><i class="fa-brands fa-html5" aria-hidden="true"></i><span>HTML5</span></li>
+          <li class="skill reveal"><i class="fa-brands fa-css3-alt" aria-hidden="true"></i><span>CSS3</span></li>
+          <li class="skill reveal"><i class="fa-brands fa-js" aria-hidden="true"></i><span>JavaScript</span></li>
+          <li class="skill reveal"><i class="fa-brands fa-git-alt" aria-hidden="true"></i><span>Git</span></li>
+          <li class="skill reveal"><i class="fa-brands fa-github" aria-hidden="true"></i><span>GitHub</span></li>
+          <li class="skill reveal"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><span>Responsive</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== Projects (GitHub API) ===== -->
+    <section class="section" id="projects">
+      <div class="container">
+        <h2 class="section__title reveal">Projects</h2>
+        <p class="section__desc reveal">GitHub API로 실시간으로 불러온 저장소 목록입니다.</p>
+
+        <div class="filters" id="filters" role="group" aria-label="언어별 필터"></div>
+
+        <!-- 로딩 / 에러 / 빈 상태 / 카드 목록이 JS 상태에 따라 렌더링된다 -->
+        <div id="projects-root" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section class="section section--alt" id="contact">
+      <div class="container">
+        <h2 class="section__title reveal">Contact</h2>
+        <form class="form reveal" id="contact-form" novalidate>
+          <div class="form__field">
+            <label for="name">이름</label>
+            <input type="text" id="name" name="name" autocomplete="name" placeholder="홍길동" />
+            <p class="form__error" id="name-error" aria-live="polite"></p>
+          </div>
+          <div class="form__field">
+            <label for="email">이메일</label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" />
+            <p class="form__error" id="email-error" aria-live="polite"></p>
+          </div>
+          <div class="form__field">
+            <label for="message">메시지</label>
+            <textarea id="message" name="message" rows="5" placeholder="하고 싶은 말을 남겨주세요."></textarea>
+            <p class="form__error" id="message-error" aria-live="polite"></p>
+          </div>
+          <button type="submit" class="btn btn--primary form__submit">Send</button>
+          <p class="form__success" id="form-success" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>&copy; <span id="year">2026</span> light-456. All rights reserved.</p>
+      <ul class="footer__social">
+        <li>
+          <a href="https://github.com/light-456" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </footer>
+
+  <button type="button" class="scroll-top" id="scroll-top" aria-label="맨 위로 이동">
+    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+  </button>
+</body>
+</html>

@@ -1,0 +1,388 @@
+/* =========================================================
+   설정값 (README에 명시)
+   ========================================================= */
+const CONFIG = {
+  githubUser: 'light-456',
+  navScrollThreshold: 60,     // 이 값(px) 이상 스크롤 시 헤더 배경 변경
+  scrollTopThreshold: 300,    // 이 값(px) 이상 스크롤 시 맨 위로 버튼 표시
+  revealThreshold: 0.2,       // Intersection Observer 임계값
+  cacheMinutes: 10,           // API 응답 캐시 (레이트 리밋 보호)
+};
+
+/* =========================================================
+   공통 유틸
+   ========================================================= */
+const $ = (selector, parent = document) => parent.querySelector(selector);
+const $$ = (selector, parent = document) => parent.querySelectorAll(selector);
+
+// innerHTML에 외부 데이터(저장소 설명 등)를 넣기 전에 이스케이프 → XSS 방지
+const escapeHTML = (str = '') =>
+  str.replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch]);
+
+/* =========================================================
+   1. 다크 모드  (클릭 → theme 상태 변경 → 화면 스타일 변경)
+   ========================================================= */
+const themeToggle = $('#theme-toggle');
+
+const renderTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme);
+  const isDark = theme === 'dark';
+  themeToggle.innerHTML = `<i class="fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}" aria-hidden="true"></i>`;
+  themeToggle.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+};
+
+let theme = document.documentElement.getAttribute('data-theme') ?? 'light';
+renderTheme(theme);
+
+themeToggle.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';   // 상태 변경
+  localStorage.setItem('theme', theme);          // 상태 유지
+  renderTheme(theme);                            // 렌더링
+});
+
+// 사용자가 직접 고른 적이 없으면 시스템 설정 변경을 따라간다
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  if (localStorage.getItem('theme')) return;
+  theme = e.matches ? 'dark' : 'light';
+  renderTheme(theme);
+});
+
+/* =========================================================
+   2. 햄버거 메뉴
+   ========================================================= */
+const hamburger = $('#hamburger');
+const navMenu = $('#nav-menu');
+
+const setMenuOpen = (open) => {
+  navMenu.classList.toggle('active', open);
+  hamburger.classList.toggle('active', open);
+  hamburger.setAttribute('aria-expanded', String(open));
+  hamburger.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+};
+
+hamburger.addEventListener('click', () => {
+  setMenuOpen(!navMenu.classList.contains('active'));
+});
+
+/* =========================================================
+   3. 부드러운 스크롤 (앵커 링크)
+   ========================================================= */
+$$('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const target = $(link.getAttribute('href'));
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth' });
+    history.pushState(null, '', link.getAttribute('href'));
+    setMenuOpen(false); // 모바일에서 메뉴 클릭 시 자동으로 닫기
+  });
+});
+
+/* =========================================================
+   4. 스크롤: 헤더 배경 변경 + 맨 위로 버튼
+   ========================================================= */
+const header = $('#header');
+const scrollTopBtn = $('#scroll-top');
+
+const onScroll = () => {
+  const { scrollY } = window;
+  header.classList.toggle('scrolled', scrollY >= CONFIG.navScrollThreshold);
+  scrollTopBtn.classList.toggle('visible', scrollY >= CONFIG.scrollTopThreshold);
+};
+
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+scrollTopBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* =========================================================
+   5. 스크롤 애니메이션 (Intersection Observer)
+   ========================================================= */
+const revealObserver = new IntersectionObserver(
+  (entries, observer) => {
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      target.classList.add('show');
+      observer.unobserve(target); // 한 번만 실행
+    });
+  },
+  { threshold: CONFIG.revealThreshold }
+);
+
+const observeReveal = (root = document) => {
+  $$('.reveal:not(.show)', root).forEach((el) => revealObserver.observe(el));
+};
+observeReveal();
+
+/* =========================================================
+   6. 타이핑 효과 (보너스)
+   ========================================================= */
+const typingEl = $('#typing-text');
+const phrases = ['Frontend Developer', 'HTML · CSS · JavaScript', 'Event → State → Render'];
+
+const startTyping = () => {
+  let phraseIndex = 0;
+  let charIndex = 0;
+  let deleting = false;
+
+  const tick = () => {
+    const current = phrases[phraseIndex];
+    charIndex += deleting ? -1 : 1;
+    typingEl.textContent = current.slice(0, charIndex);
+
+    let delay = deleting ? 50 : 100;
+    if (!deleting && charIndex === current.length) {
+      deleting = true;
+      delay = 1600;
+    } else if (deleting && charIndex === 0) {
+      deleting = false;
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      delay = 400;
+    }
+    setTimeout(tick, delay);
+  };
+  tick();
+};
+
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  typingEl.textContent = phrases[0];
+} else {
+  startTyping();
+}
+
+/* =========================================================
+   7. Projects: GitHub API
+      (요청 → status 상태 변경 → Projects 섹션 렌더링)
+      (필터 클릭 → filter 상태 변경 → 목록 렌더링)
+   ========================================================= */
+const projectsRoot = $('#projects-root');
+const filtersEl = $('#filters');
+
+const projectState = {
+  status: 'idle',   // 'loading' | 'success' | 'error'
+  repos: [],
+  filter: 'All',
+  errorMessage: '',
+};
+
+const setProjectState = (patch) => {
+  Object.assign(projectState, patch);
+  renderProjects();
+};
+
+const formatDate = (iso) =>
+  new Date(iso).toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' });
+
+const repoCard = ({ name, html_url, description, language, stargazers_count, forks_count, updated_at }) => `
+  <article class="card reveal">
+    <h3 class="card__title">
+      <a href="${escapeHTML(html_url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(name)}</a>
+    </h3>
+    <p class="card__desc">${escapeHTML(description ?? '설명이 없습니다.')}</p>
+    <div class="card__meta">
+      ${language ? `<span><i class="fa-solid fa-code" aria-hidden="true"></i> ${escapeHTML(language)}</span>` : ''}
+      <span><i class="fa-solid fa-star" aria-hidden="true"></i> ${stargazers_count}</span>
+      <span><i class="fa-solid fa-code-fork" aria-hidden="true"></i> ${forks_count}</span>
+      <span><i class="fa-regular fa-clock" aria-hidden="true"></i> ${formatDate(updated_at)}</span>
+    </div>
+  </article>`;
+
+const renderFilters = () => {
+  const { status, repos, filter } = projectState;
+  if (status !== 'success' || repos.length === 0) {
+    filtersEl.innerHTML = '';
+    return;
+  }
+  const languages = ['All', ...new Set(repos.map(({ language }) => language).filter(Boolean))];
+  filtersEl.innerHTML = languages
+    .map((lang) => `
+      <button type="button" class="filter-btn ${lang === filter ? 'active' : ''}"
+              data-lang="${escapeHTML(lang)}" aria-pressed="${lang === filter}">${escapeHTML(lang)}</button>`)
+    .join('');
+};
+
+const renderProjects = () => {
+  const { status, repos, filter, errorMessage } = projectState;
+  renderFilters();
+
+  if (status === 'loading') {
+    projectsRoot.innerHTML = `
+      <div class="status" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>로딩 중...</p>
+      </div>`;
+    return;
+  }
+
+  if (status === 'error') {
+    projectsRoot.innerHTML = `
+      <div class="status status--error" role="alert">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+        <p>프로젝트를 불러올 수 없습니다.</p>
+        <p>${escapeHTML(errorMessage)}</p>
+        <button type="button" class="btn btn--primary" id="retry-btn">다시 시도</button>
+      </div>`;
+    return;
+  }
+
+  const visible = filter === 'All' ? repos : repos.filter(({ language }) => language === filter);
+
+  if (visible.length === 0) {
+    projectsRoot.innerHTML = `
+      <div class="status">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+        <p>표시할 프로젝트가 없습니다.</p>
+      </div>`;
+    return;
+  }
+
+  projectsRoot.innerHTML = `<div class="projects">${visible.map(repoCard).join('')}</div>`;
+  observeReveal(projectsRoot);
+};
+
+const CACHE_KEY = `repos:${CONFIG.githubUser}`;
+
+const readCache = () => {
+  try {
+    const { savedAt, data } = JSON.parse(sessionStorage.getItem(CACHE_KEY)) ?? {};
+    const fresh = savedAt && Date.now() - savedAt < CONFIG.cacheMinutes * 60 * 1000;
+    return fresh ? data : null;
+  } catch {
+    return null;
+  }
+};
+
+const fetchRepos = async ({ useCache = true } = {}) => {
+  const cached = useCache && readCache();
+  if (cached) {
+    setProjectState({ status: 'success', repos: cached });
+    return;
+  }
+
+  setProjectState({ status: 'loading', errorMessage: '' });
+
+  try {
+    const url = `https://api.github.com/users/${CONFIG.githubUser}/repos?sort=updated&per_page=100`;
+    const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+
+    if (!response.ok) {
+      const remaining = response.headers.get('x-ratelimit-remaining');
+      if (response.status === 403 || response.status === 429 || remaining === '0') {
+        const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+        const when = reset ? ` (${new Date(reset).toLocaleTimeString('ko-KR')} 이후 다시 시도)` : '';
+        throw new Error(`GitHub API 요청 한도를 초과했습니다${when}`);
+      }
+      if (response.status === 404) throw new Error('GitHub 사용자를 찾을 수 없습니다.');
+      throw new Error(`서버 응답 오류 (${response.status})`);
+    }
+
+    const data = await response.json();
+    const repos = data.filter(({ fork }) => !fork); // 포크한 저장소는 제외
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data: repos }));
+    setProjectState({ status: 'success', repos, filter: 'All' });
+  } catch (error) {
+    const message = error instanceof TypeError ? '네트워크 연결을 확인해 주세요.' : error.message;
+    setProjectState({ status: 'error', errorMessage: message });
+  }
+};
+
+// 이벤트 위임: 동적으로 생성되는 버튼도 처리
+filtersEl.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return;
+  setProjectState({ filter: button.dataset.lang });
+});
+
+projectsRoot.addEventListener('click', (event) => {
+  if (event.target.closest('#retry-btn')) fetchRepos({ useCache: false });
+});
+
+fetchRepos();
+
+/* =========================================================
+   8. Contact 폼 유효성 검사
+      (입력 → 유효성 상태 변경 → 에러 메시지 표시/숨김)
+   ========================================================= */
+const form = $('#contact-form');
+const successEl = $('#form-success');
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const validators = {
+  name: (value) => (value ? '' : '이름을 입력해 주세요.'),
+  email: (value) => {
+    if (!value) return '이메일을 입력해 주세요.';
+    return EMAIL_REGEX.test(value) ? '' : '올바른 이메일 형식이 아닙니다. (예: you@example.com)';
+  },
+  message: (value) => {
+    if (!value) return '메시지를 입력해 주세요.';
+    return value.length >= 10 ? '' : `메시지는 10자 이상 입력해 주세요. (현재 ${value.length}자)`;
+  },
+};
+
+// 필드별 상태: { touched, error }
+const formState = Object.fromEntries(
+  Object.keys(validators).map((name) => [name, { touched: false, error: '' }])
+);
+
+const renderField = (name) => {
+  const { touched, error } = formState[name];
+  const input = form.elements[name];
+  const showError = touched && Boolean(error);
+  $(`#${name}-error`).textContent = showError ? error : '';
+  input.closest('.form__field').classList.toggle('invalid', showError);
+  input.setAttribute('aria-invalid', String(showError));
+  if (showError) input.setAttribute('aria-describedby', `${name}-error`);
+  else input.removeAttribute('aria-describedby');
+};
+
+const validateField = (name) => {
+  formState[name].error = validators[name](form.elements[name].value.trim());
+  renderField(name);
+  return !formState[name].error;
+};
+
+Object.keys(validators).forEach((name) => {
+  const input = form.elements[name];
+
+  input.addEventListener('input', () => {
+    successEl.textContent = '';
+    validateField(name);
+  });
+
+  input.addEventListener('blur', () => {
+    formState[name].touched = true;
+    validateField(name);
+  });
+});
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const results = Object.keys(validators).map((name) => {
+    formState[name].touched = true;
+    return validateField(name);
+  });
+
+  if (results.includes(false)) {
+    const firstInvalid = Object.keys(validators).find((name) => formState[name].error);
+    form.elements[firstInvalid].focus();
+    return;
+  }
+
+  const { value: name } = form.elements.name;
+  successEl.textContent = `${name.trim()}님, 메시지가 전송되었습니다. 감사합니다! 🎉`;
+  form.reset();
+  Object.keys(formState).forEach((key) => {
+    formState[key] = { touched: false, error: '' };
+    renderField(key);
+  });
+});
+
+/* =========================================================
+   9. Footer 연도
+   ========================================================= */
+$('#year').textContent = new Date().getFullYear();
