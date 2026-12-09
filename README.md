@@ -12,8 +12,6 @@
 | --- | --- | --- |
 | ![데스크톱 화면](images/screenshot-desktop.png) | ![모바일 화면](images/screenshot-mobile.png) | ![다크 모드 화면](images/screenshot-dark.png) |
 
-> 스크린샷 파일은 `images/` 폴더에 위 이름으로 저장하면 표시됩니다.
-
 ## 사용 기술
 
 - HTML5 (시맨틱 마크업: `header`, `nav`, `main`, `section`, `article`, `footer`)
