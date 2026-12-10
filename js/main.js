@@ -122,7 +122,7 @@ observeReveal();
    6. 타이핑 효과 (보너스)
    ========================================================= */
 const typingEl = $('#typing-text');
-const phrases = ['Frontend Developer', 'HTML · CSS · JavaScript', 'Event → State → Render'];
+const phrases = ['40년 소방관', '『사람 안의 빛』 저자', '몸과 마음을 잇는 사람', '만들고 나누는 사람'];
 
 const startTyping = () => {
   let phraseIndex = 0;

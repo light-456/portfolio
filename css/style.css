@@ -8,8 +8,8 @@
   --color-surface: #ffffff;
   --color-text: #1e293b;
   --color-text-muted: #64748b;
-  --color-primary: #4f46e5;
-  --color-primary-hover: #4338ca;
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
   --color-on-primary: #ffffff;
   --color-border: #dbe2ea;
   --color-error: #dc2626;
@@ -46,8 +46,8 @@
   --color-surface: #1e293b;
   --color-text: #e2e8f0;
   --color-text-muted: #94a3b8;
-  --color-primary: #818cf8;
-  --color-primary-hover: #a5b4fc;
+  --color-primary: #fb923c;
+  --color-primary-hover: #fdba74;
   --color-on-primary: #0f172a;
   --color-border: #334155;
   --color-error: #f87171;
@@ -182,8 +182,7 @@ button { font: inherit; cursor: pointer; }
   gap: var(--space-md);
 }
 .nav__logo {
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-primary);
   font-size: var(--fs-lg);
 }
@@ -362,6 +361,66 @@ button { font: inherit; cursor: pointer; }
   color: var(--color-text-muted);
 }
 .card__meta i { color: var(--color-primary); margin-right: 2px; }
+.card__label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* 직접 만든 것들(책·채널·논문) 카드 묶음 → 아래 GitHub 목록과 간격 */
+.works { margin-bottom: var(--space-xl); }
+
+/* 책 카드: 표지 + 설명을 한 줄(1차원)로 놓으므로 Flexbox */
+.card--book { flex-direction: row; align-items: flex-start; gap: var(--space-md); }
+.card__cover {
+  width: 104px;
+  height: auto;
+  flex-shrink: 0;
+  border-radius: 6px;
+  box-shadow: var(--shadow-card);
+}
+.card__body { display: flex; flex-direction: column; gap: var(--space-sm); flex: 1; }
+
+/* 준비 중인 작업은 점선 테두리로 구분 */
+.card--soon { border-style: dashed; box-shadow: none; }
+.card__list {
+  display: grid;
+  gap: var(--space-sm);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+.card__list strong { color: var(--color-text); }
+
+.subsection__title {
+  font-size: var(--fs-lg);
+  margin: var(--space-xl) 0 var(--space-md);
+  text-align: center;
+}
+
+/* 걸어온 길: 세로 타임라인 */
+.timeline {
+  max-width: 720px;
+  margin: 0 auto;
+  list-style: none;
+  border-left: 2px solid var(--color-border);
+  padding-left: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+.timeline__item { position: relative; }
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--space-lg) * -1 - 7px);
+  top: 0.45em;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-bg);
+}
+.timeline__year { font-weight: 700; color: var(--color-primary); }
+.timeline__item p { color: var(--color-text-muted); }
 
 /* 상태 UI: 로딩 / 에러 / 빈 상태 */
 .status {
@@ -507,6 +566,10 @@ button { font: inherit; cursor: pointer; }
   .about__img { width: 220px; height: 220px; flex-shrink: 0; }
 
   .skills { grid-template-columns: repeat(3, 1fr); }
+
+  /* 대표작인 책 카드는 두 칸을 차지해 표지와 소개를 넉넉히 보여 준다 */
+  .card--book { grid-column: span 2; }
+  .card__cover { width: 150px; }
 
   .footer__inner { flex-direction: row; justify-content: space-between; }
 }
