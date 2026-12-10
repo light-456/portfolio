@@ -278,7 +278,7 @@ button { font: inherit; cursor: pointer; }
 /* =========================================================
    7. Skills (Grid)
       선택 이유: 아이콘 타일을 같은 크기의 격자(2차원)로 맞추고,
-      브레이크포인트마다 열 수(2 → 3 → 6)만 바꾸면 되므로 Grid가 적합하다.
+      브레이크포인트마다 열 수(2 → 3 → 5)만 바꾸면 되므로 Grid가 적합하다.
    ========================================================= */
 .skills {
   display: grid;
@@ -299,6 +299,8 @@ button { font: inherit; cursor: pointer; }
 }
 .skill i { font-size: 2.25rem; color: var(--color-primary); }
 .skill:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+/* 모바일 2열에서 홀수 개일 때 마지막 칸이 혼자 남지 않도록 가로를 채운다 */
+.skill:last-child:nth-child(odd) { grid-column: span 2; }
 
 /* =========================================================
    8. Projects (Grid auto-fit + minmax)
@@ -588,6 +590,7 @@ button { font: inherit; cursor: pointer; }
   .about__img { width: 220px; height: 220px; flex-shrink: 0; }
 
   .skills { grid-template-columns: repeat(3, 1fr); }
+  .skill:last-child:nth-child(odd) { grid-column: auto; }
 
   /* 대표작인 책 카드는 두 칸을 차지해 표지와 소개를 넉넉히 보여 준다 */
   .card--book { grid-column: span 2; }
@@ -604,6 +607,6 @@ button { font: inherit; cursor: pointer; }
     --fs-hero: 3.75rem;
     --space-xl: 6rem;
   }
-  .skills { grid-template-columns: repeat(6, 1fr); }
+  .skills { grid-template-columns: repeat(5, 1fr); }
   .scroll-top { right: var(--space-lg); bottom: var(--space-lg); }
 }
