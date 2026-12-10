@@ -397,6 +397,28 @@ button { font: inherit; cursor: pointer; }
   text-align: center;
 }
 
+/* 나의 사명: 슬로건 + 사명문 */
+.mission {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+  text-align: center;
+  background: var(--color-surface);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  gap: var(--space-md);
+}
+.mission__slogan p {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+.mission__text { display: grid; gap: var(--space-sm); color: var(--color-text-muted); }
+.mission__text strong { color: var(--color-text); }
+
 /* 걸어온 길: 세로 타임라인 */
 .timeline {
   max-width: 720px;
