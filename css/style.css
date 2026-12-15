@@ -469,6 +469,66 @@ button { font: inherit; cursor: pointer; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* =========================================================
+   8-1. 읽은 책: 뒤집히는 카드 (Grid + 3D 회전)
+   - 카드 목록은 Projects와 같은 auto-fit Grid
+   - 앞/뒷면을 같은 Grid 칸(1/1)에 겹쳐 두면, 카드 높이가
+     두 면 중 더 긴 쪽에 자동으로 맞춰진다
+   ========================================================= */
+.books {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-lg);
+}
+.book { perspective: 1200px; cursor: pointer; }
+.book__inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+.book.is-flipped .book__inner { transform: rotateY(180deg); }
+.book__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.book__face--back { transform: rotateY(180deg); }
+.book__title { font-size: var(--fs-lg); }
+.book__summary { flex: 1; color: var(--color-text-muted); font-size: var(--fs-sm); }
+.book__info { display: grid; gap: var(--space-xs); font-size: var(--fs-sm); }
+.book__info div { display: flex; gap: var(--space-sm); }
+.book__info dt { flex-shrink: 0; width: 3.5em; font-weight: 700; color: var(--color-primary); }
+.book__moving, .book__verdict { font-size: var(--fs-sm); color: var(--color-text-muted); }
+.book__moving strong, .book__verdict strong { display: block; color: var(--color-text); }
+.book__verdict { flex: 1; }
+.book__actions { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+.book__toggle, .book__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.book__toggle { align-self: flex-start; padding: 0; background: none; border: none; cursor: pointer; font-family: inherit; }
+.book__toggle:hover, .book__link:hover { color: var(--color-primary-hover); }
+@media (prefers-reduced-motion: reduce) {
+  .book__inner { transition: none; }
+}
+.books__more { display: grid; justify-items: center; gap: var(--space-sm); margin-top: var(--space-lg); }
+.books__count { font-size: var(--fs-sm); color: var(--color-text-muted); }
+.books__more .btn[hidden] { display: none; }
+
+/* =========================================================
    9. Contact Form
    ========================================================= */
 .form {

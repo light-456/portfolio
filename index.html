@@ -15,6 +15,7 @@
 
   <!-- 첫 페인트 전에 테마를 적용해 깜빡임(FOUC)을 막는다 -->
   <script src="js/theme-init.js"></script>
+  <script src="js/books.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -27,6 +28,7 @@
         <li><a href="#about" class="nav__link">소개</a></li>
         <li><a href="#skills" class="nav__link">만드는 힘</a></li>
         <li><a href="#projects" class="nav__link">만든 것들</a></li>
+        <li><a href="#books" class="nav__link">읽은 책</a></li>
         <li><a href="#contact" class="nav__link">연락하기</a></li>
       </ul>
 
@@ -227,8 +229,22 @@
       </div>
     </section>
 
+    <!-- ===== Books: 카드 클릭 → 뒤집힘 상태 변경 → 앞/뒷면 렌더링 ===== -->
+    <section class="section section--alt" id="books">
+      <div class="container">
+        <h2 class="section__title reveal">읽은 책 (Books)</h2>
+        <p class="section__desc reveal">2019년부터 블로그에 남긴 책 후기를 모았습니다. 카드를 누르면 책 정보가 나옵니다.</p>
+        <div class="filters" id="book-filters" role="group" aria-label="책 주제별 필터"></div>
+        <div class="books" id="books-root" aria-live="polite"></div>
+        <div class="books__more">
+          <p class="books__count" id="books-count"></p>
+          <button type="button" class="btn btn--outline" id="books-more">더 보기</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== Contact ===== -->
-    <section class="section section--alt" id="contact">
+    <section class="section" id="contact">
       <div class="container">
         <h2 class="section__title reveal">이야기 나누기 (Contact)</h2>
         <p class="section__desc reveal">강연, 책, 워크북에 대한 이야기나 나누고 싶은 마음을 남겨 주세요.</p>

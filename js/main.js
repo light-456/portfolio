@@ -383,6 +383,128 @@ form.addEventListener('submit', (event) => {
 });
 
 /* =========================================================
-   9. Footer 연도
+   9. 읽은 책: 주제 필터 + 더 보기 + 뒤집히는 카드
+   - 상태: 고른 주제, 보이는 권수, 뒤집힌 카드 id 모음
+   - 이벤트 → setBookState → renderBooks (Projects와 같은 흐름)
+   ========================================================= */
+const booksRoot = $('#books-root');
+const bookFiltersEl = $('#book-filters');
+const booksMoreBtn = $('#books-more');
+const booksCountEl = $('#books-count');
+const BOOKS_PAGE = 6;
+
+const bookState = { theme: 'all', visible: BOOKS_PAGE, flipped: new Set() };
+
+const setBookState = (patch) => {
+  Object.assign(bookState, patch);
+  renderBooks();
+};
+
+const formatKoreanDate = (iso) => {
+  const [y, m, d] = iso.split('-');
+  return `${y}. ${Number(m)}. ${Number(d)}.`;
+};
+
+const infoRow = (label, value) => (value ? `<div><dt>${label}</dt><dd>${escapeHTML(value)}</dd></div>` : '');
+
+const bookCard = ({ id, theme, title, summary, author, publisher, reviewedAt, moving, verdict, url }) => {
+  const flipped = bookState.flipped.has(id);
+  return `
+  <article class="book${flipped ? ' is-flipped' : ''}" data-id="${escapeHTML(id)}">
+    <div class="book__inner">
+      <div class="book__face book__face--front"${flipped ? ' inert' : ''}>
+        <p class="card__label">${escapeHTML(BOOK_THEMES[theme] || '')} · ${formatKoreanDate(reviewedAt)}</p>
+        <h3 class="book__title">『${escapeHTML(title)}』</h3>
+        <p class="book__summary">${escapeHTML(summary)}</p>
+        <button type="button" class="book__toggle" aria-expanded="false">
+          책 정보 보기 <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="book__face book__face--back"${flipped ? '' : ' inert'}>
+        <h3 class="book__title">『${escapeHTML(title)}』</h3>
+        <dl class="book__info">
+          ${infoRow('저자', author)}
+          ${infoRow('출판사', publisher)}
+          ${infoRow('후기', formatKoreanDate(reviewedAt))}
+        </dl>
+        <p class="book__moving"><strong>감동</strong> ${escapeHTML(moving)}</p>
+        <p class="book__verdict"><strong>한 줄 평</strong> ${escapeHTML(verdict)}</p>
+        <div class="book__actions">
+          <a class="book__link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
+            블로그 원문 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          </a>
+          <button type="button" class="book__toggle" aria-expanded="true">
+            앞면으로 <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </article>`;
+};
+
+const renderBookFilters = () => {
+  const themes = [['all', '전체'], ...Object.entries(BOOK_THEMES)];
+  bookFiltersEl.innerHTML = themes
+    .map(([key, label]) => {
+      const count = key === 'all' ? BOOKS.length : BOOKS.filter((b) => b.theme === key).length;
+      const active = bookState.theme === key;
+      return `<button type="button" class="filter-btn${active ? ' active' : ''}" data-theme="${key}" aria-pressed="${active}">${label} ${count}</button>`;
+    })
+    .join('');
+};
+
+const renderBooks = () => {
+  const list = bookState.theme === 'all' ? BOOKS : BOOKS.filter((b) => b.theme === bookState.theme);
+  const shown = list.slice(0, bookState.visible);
+
+  renderBookFilters();
+  booksRoot.innerHTML = shown.map(bookCard).join('');
+  booksCountEl.textContent = `${list.length}권 중 ${shown.length}권`;
+  booksMoreBtn.hidden = shown.length >= list.length;
+};
+
+// 카드 하나만 뒤집을 때는 목록 전체를 다시 그리지 않고 그 카드만 갱신한다
+const renderBookFlip = (card) => {
+  const flipped = bookState.flipped.has(card.dataset.id);
+  card.classList.toggle('is-flipped', flipped);
+  // 보이지 않는 면은 inert로 키보드 포커스·스크린리더에서 제외
+  $('.book__face--front', card).inert = flipped;
+  $('.book__face--back', card).inert = !flipped;
+  const face = flipped ? '.book__face--back' : '.book__face--front';
+  $(`${face} .book__toggle`, card).focus({ preventScroll: true });
+};
+
+const toggleBook = (card) => {
+  const { id } = card.dataset;
+  if (bookState.flipped.has(id)) bookState.flipped.delete(id);
+  else bookState.flipped.add(id);
+  renderBookFlip(card);
+};
+
+if (booksRoot && typeof BOOKS !== 'undefined') {
+  renderBooks();
+
+  // 이벤트 위임: 카드 어디를 눌러도 뒤집히되, 원문 링크는 그대로 이동
+  booksRoot.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    const card = e.target.closest('.book');
+    if (card) toggleBook(card);
+  });
+
+  bookFiltersEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-theme]');
+    if (btn) setBookState({ theme: btn.dataset.theme, visible: BOOKS_PAGE });
+  });
+
+  booksMoreBtn.addEventListener('click', () => {
+    const firstNew = bookState.visible;
+    setBookState({ visible: bookState.visible + BOOKS_PAGE });
+    // 새로 나타난 첫 카드로 포커스를 옮겨 키보드 사용자가 이어서 읽을 수 있게 한다
+    $$('.book', booksRoot)[firstNew]?.querySelector('.book__toggle')?.focus({ preventScroll: true });
+  });
+}
+
+/* =========================================================
+   10. Footer 연도
    ========================================================= */
 $('#year').textContent = new Date().getFullYear();

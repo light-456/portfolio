@@ -32,6 +32,7 @@
 │   └── style.css       # 모바일 퍼스트 스타일 (768px / 1024px 브레이크포인트)
 ├── js/
 │   ├── theme-init.js   # 첫 화면 렌더 전 테마 적용 (깜빡임 방지)
+│   ├── books.js        # 읽은 책 데이터 (블로그 책 후기 요약)
 │   └── main.js         # 인터랙션, API 연동, 폼 검증 (defer 로드)
 └── images/             # 프로필 그림, 책 표지, 파비콘, 스크린샷
 ```
@@ -117,6 +118,7 @@ body
 | 언어 필터 (보너스) | 저장소 언어별 필터 버튼, `array.filter()` 사용 |
 | 타이핑 효과 (보너스) | Hero 섹션에 한 글자씩 입력/삭제되는 문구 |
 | 시스템 다크 모드 (보너스) | 저장된 설정이 없으면 `prefers-color-scheme`을 따름 |
+| 읽은 책 (뒤집히는 카드) | 블로그 책 후기 67권. 주제 필터, 6권씩 "더 보기", 카드 클릭 시 3D로 뒤집혀 저자·출판사·감동·한 줄 평 표시 |
 | 폼 유효성 검사 | 필수값, 이메일 형식, 메시지 10자 이상 검사. 에러는 각 필드 아래에 표시 |
 
 ## 기준값 (자유 변경 항목)
@@ -136,6 +138,7 @@ body
 2. **GitHub API:** `fetchRepos()` → `projectState.status`가 `loading → success | error`로 변경 → `renderProjects()`가 섹션 다시 그림
 3. **폼 검증:** `input` / `blur` 이벤트 → `formState[필드].error` 변경 → `renderField()`가 에러 메시지 표시/숨김
 4. **필터:** 필터 버튼 클릭 → `projectState.filter` 변경 → 필터된 카드 목록 렌더링
+5. **읽은 책:** 주제 버튼·더 보기 클릭 → `bookState.theme`·`visible` 변경 → `renderBooks()` / 카드 클릭 → `bookState.flipped` 변경 → `renderBookFlip()`
 
 모든 화면 변경은 "상태를 바꾸고 → 렌더 함수를 호출"하는 한 방향으로만 일어나며, 이것이 React의 `setState → render` 흐름의 기초입니다.
 
