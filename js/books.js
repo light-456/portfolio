@@ -196,7 +196,7 @@ const BOOKS = [
     verdict: '행복을 공부하는 목적은 목적지가 아니라 더 행복해지는 것.',
   },
   {
-    id: 'resilience-soul', theme: 'body', title: '영혼이 강한 회복탄력성', author: '', publisher: '', reviewedAt: '2025-05-16', url: `${BLOG}223867820769`,
+    id: 'resilience-soul', theme: 'body', title: '회복탄력성의 힘', author: '지니김', publisher: '빅피시', reviewedAt: '2025-05-16', url: `${BLOG}223867820769`,
     summary: '예기치 못한 어려움에 유연하게 대처하는 힘, 회복탄력성을 몸·호흡·목소리·감정 조절로 기르는 방법. 아이들과 함께할 수 있는 놀이와 호흡법이 구체적으로 담겨 있다.',
     moving: '손가락 다섯 개를 꽃으로 상상해 향기를 맡고(들숨), 생일 촛불을 끄는(날숨) 호흡 놀이.',
     verdict: '감정을 말로 표현하면 생각하는 뇌가 감정의 뇌를 진정시킨다.',
