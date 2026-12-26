@@ -410,7 +410,7 @@ const infoRow = (label, value) => (value ? `<div><dt>${label}</dt><dd>${escapeHT
 const bookCard = ({ id, theme, title, summary, author, publisher, reviewedAt, moving, verdict, url }) => {
   const flipped = bookState.flipped.has(id);
   return `
-  <article class="book${flipped ? ' is-flipped' : ''}" data-id="${escapeHTML(id)}">
+  <article class="book${flipped ? ' is-flipped' : ''}" data-id="${escapeHTML(id)}" data-shelf="${escapeHTML(theme)}">
     <div class="book__inner">
       <div class="book__face book__face--front"${flipped ? ' inert' : ''}>
         <p class="card__label">${escapeHTML(BOOK_THEMES[theme] || '')} · ${formatKoreanDate(reviewedAt)}</p>

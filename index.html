@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="css/style.css" />
 
@@ -48,17 +48,23 @@
     <!-- ===== Hero ===== -->
     <section class="hero" id="hero">
       <div class="container hero__inner">
-        <p class="hero__greeting">안녕하세요 👋</p>
-        <h1 class="hero__title">
-          삶을 만들어 가는 사람,<br />
-          <span class="hero__name">함명자</span>입니다.
-        </h1>
-        <p class="hero__typing" aria-live="polite">
-          <span id="typing-text"></span><span class="hero__cursor" aria-hidden="true">|</span>
-        </p>
-        <div class="hero__cta">
-          <a href="#projects" class="btn btn--primary">만든 것들 보기</a>
-          <a href="#contact" class="btn btn--outline">이야기 나누기</a>
+        <div class="hero__text">
+          <h1 class="hero__title">
+            삶을 만들어<br />가는 사람,<br />
+            <span class="hero__name">함명자</span>입니다.
+          </h1>
+          <p class="hero__typing" aria-live="polite">
+            <span id="typing-text"></span><span class="hero__cursor" aria-hidden="true">|</span>
+          </p>
+          <div class="hero__cta">
+            <a href="#projects" class="btn btn--primary">만든 것들 보기</a>
+            <a href="#contact" class="btn btn--outline">이야기 나누기</a>
+          </div>
+        </div>
+        <div class="hero__visual">
+          <span class="hero__book">
+            <img src="images/book-cover.jpg" class="hero__cover" width="320" height="440" alt="함명자의 책 『사람 안의 빛』 표지" />
+          </span>
         </div>
       </div>
     </section>
@@ -66,7 +72,7 @@
     <!-- ===== About ===== -->
     <section class="section" id="about">
       <div class="container">
-        <h2 class="section__title reveal">소개 (About)</h2>
+        <h2 class="section__title reveal">소개</h2>
         <div class="about reveal">
           <img src="images/profile.svg" class="about__img" width="220" height="220"
                alt="사람 안의 빛을 상징하는 그림: 동심원 가운데에서 빛나는 주황색 원" />
@@ -91,6 +97,10 @@
           </div>
         </div>
 
+      </div>
+
+      <div class="mission-band">
+        <div class="container">
         <h3 class="subsection__title reveal">나의 사명</h3>
         <figure class="mission reveal">
           <blockquote class="mission__slogan">
@@ -105,6 +115,10 @@
             <p>그래서 누구나 지친 순간에도 스스로를 다시 켤 수 있게 합니다.</p>
           </figcaption>
         </figure>
+        </div>
+      </div>
+
+      <div class="container">
 
         <h3 class="subsection__title reveal">걸어온 길</h3>
         <ol class="timeline reveal">
@@ -135,7 +149,7 @@
     <!-- ===== Skills ===== -->
     <section class="section section--alt" id="skills">
       <div class="container">
-        <h2 class="section__title reveal">만드는 힘 (Skills)</h2>
+        <h2 class="section__title reveal">만드는 힘</h2>
         <ul class="skills">
           <li class="skill reveal"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i><span>글쓰기</span></li>
           <li class="skill reveal"><i class="fa-solid fa-spa" aria-hidden="true"></i><span>심신통합</span></li>
@@ -149,7 +163,7 @@
     <!-- ===== Projects ===== -->
     <section class="section" id="projects">
       <div class="container">
-        <h2 class="section__title reveal">만든 것들 (Projects)</h2>
+        <h2 class="section__title reveal">만든 것들</h2>
 
         <div class="projects works">
           <article class="card card--book reveal">
@@ -232,7 +246,7 @@
     <!-- ===== Books: 카드 클릭 → 뒤집힘 상태 변경 → 앞/뒷면 렌더링 ===== -->
     <section class="section section--alt" id="books">
       <div class="container">
-        <h2 class="section__title reveal">읽은 책 (Books)</h2>
+        <h2 class="section__title reveal">읽은 책</h2>
         <p class="section__desc reveal">2019년부터 블로그에 남긴 책 후기를 모았습니다. 카드를 누르면 책 정보가 나옵니다.</p>
         <div class="filters" id="book-filters" role="group" aria-label="책 주제별 필터"></div>
         <div class="books" id="books-root" aria-live="polite"></div>
@@ -246,7 +260,7 @@
     <!-- ===== Contact ===== -->
     <section class="section" id="contact">
       <div class="container">
-        <h2 class="section__title reveal">이야기 나누기 (Contact)</h2>
+        <h2 class="section__title reveal">이야기 나누기</h2>
         <p class="section__desc reveal">강연, 책, 워크북에 대한 이야기나 나누고 싶은 마음을 남겨 주세요.</p>
         <form class="form reveal" id="contact-form" novalidate>
           <div class="form__field">

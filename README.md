@@ -21,7 +21,7 @@
 - CSS3 (CSS 변수, Flexbox, Grid, 미디어 쿼리, transition / animation)
 - JavaScript ES6+ (화살표 함수, 템플릿 리터럴, 구조분해 할당, `map` / `filter` / `forEach`, `fetch` + `async/await`)
 - GitHub REST API (`GET /users/light-456/repos`)
-- 허용된 외부 리소스: Google Fonts(Noto Sans KR, JetBrains Mono), Font Awesome 아이콘
+- 허용된 외부 리소스: Google Fonts(Gothic A1), Font Awesome 아이콘
 
 ## 폴더 구조
 
