@@ -409,6 +409,10 @@ button { font: inherit; cursor: pointer; }
 .works { margin-bottom: var(--space-xl); gap: 3rem var(--space-lg); }
 .works .card { border-top: 3px solid var(--color-text); }
 .works .card:hover { border-color: var(--color-primary); }
+/* 제목 링크를 카드 전체로 넓혀, 설명이나 표지를 눌러도 열리게 한다 */
+.works .card { position: relative; }
+.works .card__title a::after { content: ""; position: absolute; inset: 0; }
+.works .card:has(a:hover) .card__title a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* 책 카드: 표지 + 설명을 한 줄(1차원)로 놓으므로 Flexbox */
 .card--book { flex-direction: row; align-items: flex-start; gap: var(--space-lg); }
