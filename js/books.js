@@ -16,11 +16,10 @@ const BLOG = 'https://blog.naver.com/kann119/';
 
 const BOOKS = [
   {
-    // 출판사·감동·한 줄 평·후기 날짜는 확인되면 채운다 (빈 값은 화면에 나오지 않는다)
-    id: 'homo-modelus', theme: 'growth', title: '호모 모델루스', author: '강신철', publisher: '', reviewedAt: '', url: `${BLOG}224532813029`,
-    summary: '인간을 모델을 만들어 세상을 이해하는 존재, 호모 모델루스로 바라본 책. 철학, 인지과학, 기호학, 경영학을 넘나들며 사람의 생각과 창의성이 어떻게 움직이는지 풀어낸다.',
-    moving: '',
-    verdict: '',
+    id: 'homo-modelus', theme: 'growth', title: '호모 모델루스', author: '강신철', publisher: '창모공', reviewedAt: '2026-12-27', url: `${BLOG}224532813029`,
+    summary: '인간을 세상을 이해하고 의미를 만드는 모델러로 바라본 책. 나(주체)가 대상(객체)을 살펴 말과 글, 그림(매체)으로 표현하면 모델이 된다. 이 틀에 나만의 심신통합 헬스케어 콘텐츠를 올려 보았다.',
+    moving: '모델은 정답이 아니라 징검다리라는 말. 불완전함을 인정하고, 직접 만들고 써 보고 고치는 순환을 이어 갈 때 지혜가 깊어진다.',
+    verdict: '모델은 완성품이 아니라 써 보고 고쳐 가는 것. 부족해도 일단 세상에 내놓자.',
   },
   {
     id: 'play-local', theme: 'growth', title: '플레이 로컬', author: '김강우', publisher: '메이킹북스', reviewedAt: '2026-12-14', url: `${BLOG}224515295154`,
