@@ -417,6 +417,10 @@ button { font: inherit; cursor: pointer; }
 .card--book .card__title { font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
 .card--book .card__desc { font-size: var(--fs-base); flex: none; }
 
+/* 넓은 카드: 책 제목과 같은 크기로 보여 준다 */
+.card--wide .card__title { font-size: var(--fs-xl); font-weight: 900; line-height: 1.2; }
+.card--wide .card__desc { font-size: var(--fs-base); flex: none; }
+
 /* 준비 중인 작업은 점선 테두리로 구분 */
 .works .card--soon { border-top-style: dashed; }
 .card__list {
@@ -773,6 +777,7 @@ button { font: inherit; cursor: pointer; }
 
   /* 대표작인 책 카드는 두 칸을 차지해 표지와 소개를 넉넉히 보여 준다 */
   .card--book { grid-column: span 2; }
+  .works .card--soon { grid-column: 1 / -1; }
   .card__cover { width: 200px; }
 
   .footer__inner { flex-direction: row; justify-content: space-between; }
@@ -791,8 +796,8 @@ button { font: inherit; cursor: pointer; }
   .hero__visual { width: 290px; margin-right: 3rem; }
   .hero__visual::before { width: 1500px; }
   .skills { grid-template-columns: repeat(5, 1fr); }
-  /* 작품 5개를 4칸 격자에 2·1·1 / 2·2로 채워 빈칸이 없게 한다 */
+  /* 작품 6개를 4칸 격자에 2·2 / 1·1·2 / 4로 채워 빈칸이 없게 한다 */
   .works { grid-template-columns: repeat(4, 1fr); }
-  .works .card:nth-child(n + 4) { grid-column: span 2; }
+  .works .card--wide, .works .card:nth-child(5) { grid-column: span 2; }
   .scroll-top { right: var(--space-lg); bottom: var(--space-lg); }
 }
