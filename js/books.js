@@ -16,8 +16,8 @@ const BLOG = 'https://blog.naver.com/kann119/';
 
 const BOOKS = [
   {
-    // 감동·한 줄 평·블로그 주소는 확인되면 채운다 (빈 값은 화면에 나오지 않는다)
-    id: 'homo-modelus', theme: 'growth', title: '호모 모델루스', author: '강신철', publisher: '', reviewedAt: '', url: '',
+    // 출판사·감동·한 줄 평·후기 날짜는 확인되면 채운다 (빈 값은 화면에 나오지 않는다)
+    id: 'homo-modelus', theme: 'growth', title: '호모 모델루스', author: '강신철', publisher: '', reviewedAt: '', url: `${BLOG}224532813029`,
     summary: '인간을 모델을 만들어 세상을 이해하는 존재, 호모 모델루스로 바라본 책. 철학, 인지과학, 기호학, 경영학을 넘나들며 사람의 생각과 창의성이 어떻게 움직이는지 풀어낸다.',
     moving: '',
     verdict: '',
