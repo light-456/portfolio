@@ -401,6 +401,7 @@ const setBookState = (patch) => {
 };
 
 const formatKoreanDate = (iso) => {
+  if (!iso) return '';
   const [y, m, d] = iso.split('-');
   return `${y}. ${Number(m)}. ${Number(d)}.`;
 };
@@ -413,7 +414,7 @@ const bookCard = ({ id, theme, title, summary, author, publisher, reviewedAt, mo
   <article class="book${flipped ? ' is-flipped' : ''}" data-id="${escapeHTML(id)}" data-shelf="${escapeHTML(theme)}">
     <div class="book__inner">
       <div class="book__face book__face--front"${flipped ? ' inert' : ''}>
-        <p class="card__label">${escapeHTML(BOOK_THEMES[theme] || '')} · ${formatKoreanDate(reviewedAt)}</p>
+        <p class="card__label">${escapeHTML([BOOK_THEMES[theme], formatKoreanDate(reviewedAt)].filter(Boolean).join(' · '))}</p>
         <h3 class="book__title">『${escapeHTML(title)}』</h3>
         <p class="book__summary">${escapeHTML(summary)}</p>
         <button type="button" class="book__toggle" aria-expanded="false">
@@ -427,12 +428,12 @@ const bookCard = ({ id, theme, title, summary, author, publisher, reviewedAt, mo
           ${infoRow('출판사', publisher)}
           ${infoRow('후기', formatKoreanDate(reviewedAt))}
         </dl>
-        <p class="book__moving"><strong>감동</strong> ${escapeHTML(moving)}</p>
-        <p class="book__verdict"><strong>한 줄 평</strong> ${escapeHTML(verdict)}</p>
+        ${moving ? `<p class="book__moving"><strong>감동</strong> ${escapeHTML(moving)}</p>` : ''}
+        <p class="book__verdict">${verdict ? `<strong>한 줄 평</strong> ${escapeHTML(verdict)}` : ''}</p>
         <div class="book__actions">
-          <a class="book__link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
+          ${url ? `<a class="book__link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
             블로그 원문 <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-          </a>
+          </a>` : ''}
           <button type="button" class="book__toggle" aria-expanded="true">
             앞면으로 <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
           </button>
@@ -505,6 +506,133 @@ if (booksRoot && typeof BOOKS !== 'undefined') {
 }
 
 /* =========================================================
-   10. Footer 연도
+   10. 논문 찾기: 검색어 + 주제 필터 + 학술 사이트 연결
+   - 상태: 검색어, 고른 주제, 보이는 편수
+   - 이벤트 → setPaperState → renderPapers (Projects·Books와 같은 흐름)
+   ========================================================= */
+const papersRoot = $('#papers-root');
+const paperForm = $('#paper-form');
+const paperInput = $('#paper-query');
+const paperFiltersEl = $('#paper-filters');
+const paperQuestionsEl = $('#paper-questions');
+const papersMoreBtn = $('#papers-more');
+const papersCountEl = $('#papers-count');
+const paperExtEl = $('#paper-ext');
+const PAPERS_PAGE = 6;
+
+const paperState = { query: '', topic: 'all', visible: PAPERS_PAGE };
+
+const setPaperState = (patch) => {
+  Object.assign(paperState, patch);
+  renderPapers();
+};
+
+// 띄어쓰기·대소문자를 무시해 '회복 탄력성'으로도 '회복탄력성'을 찾는다
+const squash = (text) => text.toLowerCase().replace(/[\s·,()\-–:]/g, '');
+
+const paperHaystack = ({ ko, title = '', authors, journal, year, summary, keywords = '', topics }) =>
+  squash([ko, title, authors, journal, year, summary, keywords, ...topics.map((t) => PAPER_TOPICS[t].label)].join('|'));
+
+// 낱말을 모두 포함한 논문만 남긴다
+const findPapers = ({ query, topic }) => {
+  const words = query.trim().split(/\s+/).map(squash).filter(Boolean);
+  return PAPERS.filter((paper) => {
+    if (topic !== 'all' && !paper.topics.includes(topic)) return false;
+    const text = paperHaystack(paper);
+    return words.every((word) => text.includes(word));
+  });
+};
+
+const paperItem = ({ ko, title, authors, journal, year, summary, url, mine, open }) => `
+  <li class="paper">
+    <p class="paper__year">${year}</p>
+    <div class="paper__body">
+      <h3 class="paper__title">
+        <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(ko)}</a>
+      </h3>
+      ${title ? `<p class="paper__original" lang="en">${escapeHTML(title)}</p>` : ''}
+      <p class="paper__summary">${escapeHTML(summary)}</p>
+      <p class="paper__meta">
+        ${mine ? '<strong class="paper__mine">함명자 공동 저자</strong>' : ''}
+        <span>${escapeHTML([authors, journal].filter(Boolean).join(' · '))}</span>
+        ${open ? '<span>무료 원문</span>' : ''}
+      </p>
+    </div>
+  </li>`;
+
+// 지금 검색어를 그대로 들고 학술 사이트로 이동한다. PubMed는 영어로만 찾을 수 있어 주제의 영어 표현을 쓴다
+const renderPaperExt = ({ query, topic }) => {
+  const words = query.trim();
+  const label = topic === 'all' ? '심신통합' : PAPER_TOPICS[topic].label;
+  const ko = words || label;
+  const en = words && !/[가-힣ㄱ-ㅎ]/.test(words) ? words : PAPER_TOPICS[topic]?.en ?? PAPER_TOPICS.mindbody.en;
+  const sites = [
+    ['RISS', ko, 'https://www.riss.kr/search/Search.do?query='],
+    ['구글 학술검색', ko, 'https://scholar.google.com/scholar?hl=ko&q='],
+    ['코리아스칼라', ko, 'https://db.koreascholar.com/Search/Result?field=k&query='],
+    ['PubMed', en, 'https://pubmed.ncbi.nlm.nih.gov/?term='],
+  ];
+  paperExtEl.innerHTML = sites
+    .map(([name, term, base]) => `
+      <li><a href="${escapeHTML(base + encodeURIComponent(term))}" target="_blank" rel="noopener noreferrer">
+        <strong>${name}</strong> <span>‘${escapeHTML(term)}’ 검색</span>
+      </a></li>`)
+    .join('');
+};
+
+const renderPapers = () => {
+  const { topic, visible, query } = paperState;
+  const list = findPapers(paperState);
+  const shown = list.slice(0, visible);
+
+  paperFiltersEl.innerHTML = [['all', { label: '전체' }], ...Object.entries(PAPER_TOPICS)]
+    .map(([key, { label }]) => {
+      const active = topic === key;
+      const count = findPapers({ query, topic: key }).length;
+      return `<button type="button" class="filter-btn${active ? ' active' : ''}" data-topic="${key}" aria-pressed="${active}">${label} ${count}</button>`;
+    })
+    .join('');
+
+  papersRoot.innerHTML = shown.map(paperItem).join('');
+  papersCountEl.textContent = list.length
+    ? `${list.length}편 중 ${shown.length}편`
+    : '이 목록에는 맞는 논문이 없습니다. 낱말을 줄이거나, 아래 학술 사이트에서 찾아보세요.';
+  papersMoreBtn.hidden = shown.length >= list.length;
+  renderPaperExt(paperState);
+};
+
+if (papersRoot && typeof PAPERS !== 'undefined') {
+  paperQuestionsEl.innerHTML = PAPER_QUESTIONS
+    .map(({ topic, text }) => `<button type="button" class="paper-question" data-topic="${topic}">${text}</button>`)
+    .join('');
+  renderPapers();
+
+  paperInput.addEventListener('input', () => setPaperState({ query: paperInput.value, visible: PAPERS_PAGE }));
+  paperForm.addEventListener('submit', (e) => e.preventDefault()); // 목록은 입력할 때 이미 바뀌었다
+
+  paperFiltersEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-topic]');
+    if (!btn) return;
+    const { topic } = btn.dataset;
+    setPaperState({ topic, visible: PAPERS_PAGE });
+    $(`[data-topic="${topic}"]`, paperFiltersEl).focus({ preventScroll: true }); // 다시 그린 버튼에 포커스 유지
+  });
+
+  paperQuestionsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-topic]');
+    if (!btn) return;
+    paperInput.value = '';
+    setPaperState({ query: '', topic: btn.dataset.topic, visible: PAPERS_PAGE });
+  });
+
+  papersMoreBtn.addEventListener('click', () => {
+    const firstNew = paperState.visible;
+    setPaperState({ visible: paperState.visible + PAPERS_PAGE });
+    $$('.paper a', papersRoot)[firstNew]?.focus({ preventScroll: true });
+  });
+}
+
+/* =========================================================
+   11. Footer 연도
    ========================================================= */
 $('#year').textContent = new Date().getFullYear();

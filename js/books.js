@@ -3,7 +3,7 @@
    - 블로그(blog.naver.com/kann119) 책 후기 글을 요약한 내용 (최신순)
    - 새 후기를 추가할 때는 맨 앞에 객체 하나를 더 넣으면 된다
    - theme: body(몸과 마음) / science(뇌와 과학) / growth(일과 성장) / life(삶과 이야기)
-   - author·publisher가 빈 문자열이면 화면에 그 줄을 표시하지 않는다
+   - 빈 문자열로 둔 항목은 화면에 그 줄을 표시하지 않는다
    ========================================================= */
 const BOOK_THEMES = {
   body: '몸과 마음',
@@ -15,6 +15,13 @@ const BOOK_THEMES = {
 const BLOG = 'https://blog.naver.com/kann119/';
 
 const BOOKS = [
+  {
+    // 감동·한 줄 평·블로그 주소는 확인되면 채운다 (빈 값은 화면에 나오지 않는다)
+    id: 'homo-modelus', theme: 'growth', title: '호모 모델루스', author: '강신철', publisher: '', reviewedAt: '', url: '',
+    summary: '인간을 모델을 만들어 세상을 이해하는 존재, 호모 모델루스로 바라본 책. 철학, 인지과학, 기호학, 경영학을 넘나들며 사람의 생각과 창의성이 어떻게 움직이는지 풀어낸다.',
+    moving: '',
+    verdict: '',
+  },
   {
     id: 'play-local', theme: 'growth', title: '플레이 로컬', author: '김강우', publisher: '메이킹북스', reviewedAt: '2026-12-14', url: `${BLOG}224515295154`,
     summary: '퇴직 후 창업 지원서를 쓰며 막막할 때 만난 16주 실전 워크북. 고객을 한 문장으로 정의하고, "좋아요" 대신 관심·사용·지불로 반응을 확인하라는 가르침을 내 사업 아이디어에 직접 채워 보았다.',
@@ -417,4 +424,4 @@ const BOOKS = [
     moving: '"불평은 자동이다. 감사는 우리 자신의 선택이다." 우리가 가진 가장 큰 재산은 어떻게 느낄지 미리 선택하는 힘.',
     verdict: '행복은 매일 아침 내가 내리는 결정이다.',
   },
-].sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt));
+].sort((a, b) => (b.reviewedAt || '9999').localeCompare(a.reviewedAt || '9999')); // 날짜가 없는 책은 맨 앞

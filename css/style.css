@@ -564,6 +564,71 @@ button { font: inherit; cursor: pointer; }
 .books__more .btn[hidden] { display: none; }
 
 /* =========================================================
+   8-2. 논문 찾기
+   - 목록 한 줄은 연도 + 내용 2개뿐인 1차원 배치라 Flexbox
+   - 고민 버튼과 학술 사이트는 같은 너비로 맞추는 격자라 Grid
+   ========================================================= */
+.section--line { border-top: 1px solid var(--color-border); }
+.paper-search { display: grid; gap: var(--space-xs); max-width: 680px; }
+.paper-search__label { font-weight: 700; }
+.paper-search input {
+  width: 100%;
+  padding: 1rem 1.125rem;
+  font: inherit;
+  font-size: var(--fs-lg);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius);
+}
+.paper-search input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.paper-search input:focus { outline: 3px solid var(--color-primary); outline-offset: 1px; }
+.paper-questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-lg) 0;
+}
+.paper-question {
+  padding: var(--space-md) 1.25rem;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #1c1613;
+  background: var(--color-sand);
+  border: none;
+  border-radius: var(--radius);
+  transition: background-color var(--transition);
+}
+.paper-question:hover { background: var(--color-amber); }
+.papers__count { margin-bottom: var(--space-sm); font-size: var(--fs-sm); color: var(--color-text-muted); }
+.papers { list-style: none; border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-lg); }
+.papers:empty { border: none; margin: 0; }
+.paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--color-border);
+}
+.paper__year { font-weight: 900; font-size: var(--fs-lg); letter-spacing: -0.03em; color: var(--color-primary); }
+.paper__body { display: grid; gap: var(--space-sm); max-width: 50em; }
+.paper__title { font-size: 1.25rem; line-height: 1.45; letter-spacing: -0.02em; }
+.paper__title a:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 0.25em; }
+.paper__original { font-size: var(--fs-sm); color: var(--color-text-muted); }
+.paper__meta { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); font-size: var(--fs-sm); color: var(--color-text-muted); }
+.paper__mine { color: var(--color-primary); }
+#papers-more[hidden] { display: none; }
+.paper-ext { margin-top: var(--space-xl); }
+.paper-ext__title { font-size: var(--fs-lg); letter-spacing: -0.02em; margin-bottom: var(--space-md); }
+.paper-ext__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); }
+.paper-ext__list a { display: block; padding: var(--space-md) 0; border-top: 3px solid var(--color-text); transition: border-color var(--transition), color var(--transition); }
+.paper-ext__list a:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.paper-ext__list strong { display: block; font-size: 1.25rem; }
+.paper-ext__list span { font-size: var(--fs-sm); color: var(--color-text-muted); }
+.papers__note { margin-top: var(--space-lg); font-size: var(--fs-sm); color: var(--color-text-muted); }
+
+/* =========================================================
    9. Contact Form
    ========================================================= */
 .form {
@@ -671,7 +736,7 @@ button { font: inherit; cursor: pointer; }
   .nav__menu {
     position: static;
     flex-direction: row;
-    gap: var(--space-lg);
+    gap: clamp(0.875rem, 2.2vw, 2rem);
     margin-left: auto;
     background: none;
     color: inherit;
@@ -696,6 +761,9 @@ button { font: inherit; cursor: pointer; }
   .mission { grid-template-columns: 1fr 1.15fr; gap: var(--space-lg) var(--space-xl); }
   .mission__slogan { grid-column: 1 / -1; }
   .mission__text { align-self: center; padding-bottom: var(--space-lg); }
+
+  .paper { flex-direction: row; gap: var(--space-xl); }
+  .paper__year { flex: 0 0 3em; }
 
   .timeline__item { flex-direction: row; align-items: baseline; gap: var(--space-xl); }
   .timeline__year { flex: 0 0 2.6em; }

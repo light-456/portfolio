@@ -16,6 +16,7 @@
   <!-- 첫 페인트 전에 테마를 적용해 깜빡임(FOUC)을 막는다 -->
   <script src="js/theme-init.js"></script>
   <script src="js/books.js" defer></script>
+  <script src="js/papers.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -29,6 +30,7 @@
         <li><a href="#skills" class="nav__link">만드는 힘</a></li>
         <li><a href="#projects" class="nav__link">만든 것들</a></li>
         <li><a href="#books" class="nav__link">읽은 책</a></li>
+        <li><a href="#papers" class="nav__link">논문 찾기</a></li>
         <li><a href="#contact" class="nav__link">연락하기</a></li>
       </ul>
 
@@ -249,7 +251,7 @@
     <section class="section section--alt" id="books">
       <div class="container">
         <h2 class="section__title reveal">읽은 책</h2>
-        <p class="section__desc reveal">2019년부터 블로그에 남긴 책 후기를 모았습니다. 카드를 누르면 책 정보가 나옵니다.</p>
+        <p class="section__desc reveal">2019년부터 읽고 기록한 책을 모았습니다. 카드를 누르면 책 정보가 나옵니다.</p>
         <div class="filters" id="book-filters" role="group" aria-label="책 주제별 필터"></div>
         <div class="books" id="books-root" aria-live="polite"></div>
         <div class="books__more">
@@ -259,8 +261,33 @@
       </div>
     </section>
 
+    <!-- ===== Papers: 검색어 입력·주제 선택 → 상태 변경 → 목록 렌더링 ===== -->
+    <section class="section" id="papers">
+      <div class="container">
+        <h2 class="section__title reveal">논문 찾기</h2>
+        <p class="section__desc reveal">몸과 마음을 함께 돌보는 심신통합, 소방공무원의 회복탄력성에 관한 연구를 모았습니다. 궁금한 말을 넣으면 바로 찾아 줍니다.</p>
+
+        <form class="paper-search" id="paper-form" role="search">
+          <label for="paper-query" class="paper-search__label">검색어</label>
+          <input type="search" id="paper-query" name="q" autocomplete="off" placeholder="예: 소방관 수면, 호흡, 번아웃" />
+        </form>
+        <div class="paper-questions" id="paper-questions" role="group" aria-label="고민에서 찾아보기"></div>
+        <div class="filters" id="paper-filters" role="group" aria-label="논문 주제별 필터"></div>
+
+        <p class="papers__count" id="papers-count" role="status"></p>
+        <ol class="papers" id="papers-root"></ol>
+        <button type="button" class="btn btn--outline" id="papers-more">논문 더 보기</button>
+
+        <div class="paper-ext">
+          <h3 class="paper-ext__title">여기에 없는 논문은 학술 사이트에서 찾아보세요</h3>
+          <ul class="paper-ext__list" id="paper-ext"></ul>
+        </div>
+        <p class="papers__note">연구 소개는 논문 초록을 바탕으로 짧게 옮긴 것이며, 진단이나 치료를 대신하지 않습니다. 해외 논문의 우리말 제목은 직접 옮겼습니다.</p>
+      </div>
+    </section>
+
     <!-- ===== Contact ===== -->
-    <section class="section" id="contact">
+    <section class="section section--line" id="contact">
       <div class="container">
         <h2 class="section__title reveal">이야기 나누기</h2>
         <p class="section__desc reveal">강연, 책, 워크북에 대한 이야기나 나누고 싶은 마음을 남겨 주세요.</p>
